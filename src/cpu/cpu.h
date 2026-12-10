@@ -1,0 +1,65 @@
+#ifndef CPU_H
+#define CPU_H
+#include <stdint.h>
+
+// RAM
+extern uint8_t memory[1 << 16];
+// Keep track of how many clock cycles have passed
+extern uint64_t CLOCK;
+
+// Resources: https://www.openbookproject.net/books/demystcomp/app_b.html
+//            https://en.wikipedia.org/wiki/Intel_8080
+
+// --- REGISTERS ---
+
+/*
+Register Pair Encoding
+Code Pair
+00 BC
+01 DE
+10 HL
+11 SP
+*/
+
+// Code: 111, Accumulator
+extern uint8_t A;
+// 000, General Purpose
+extern uint8_t B;
+// 001, General Purpose
+extern uint8_t C;
+// 010, General Purpose
+extern uint8_t D;
+// 011, General Purpose
+extern uint8_t E;
+// 100, High Byte of HL Pair
+extern uint8_t H;
+// 101, Low Byte of HL Pair
+extern uint8_t L;
+// 110, Memory reference through HL, [PSEUDO REGISTER]
+extern uint8_t M;
+
+// 11, Stack Pointer
+extern uint16_t SP;
+
+// Program Counter
+extern uint16_t PC;
+
+/*
+Flag registers and their bit positions in PSW:
+7 	6 	5 	4 	3 	2 	1 	0
+S 	Z 	- 	A 	- 	P 	- 	C
+*/
+// Flag Register
+extern uint8_t FLAG;
+
+// --- DECODE ---
+void decode(uint8_t instruction);
+
+// --- OPCODES ---
+
+void NOP();
+void LXI(uint8_t *lb, uint8_t *hb);
+void STAX(uint8_t *lb, uint8_t *hb);
+void INX(uint8_t *lb, uint8_t *hb);
+
+#endif
