@@ -9,6 +9,7 @@ extern uint64_t CLOCK;
 
 // Resources: https://www.openbookproject.net/books/demystcomp/app_b.html
 //            https://en.wikipedia.org/wiki/Intel_8080
+//            https://altairclone.com/downloads/manuals/8080%20Programmers%20Manual.pdf
 
 // --- REGISTERS ---
 
@@ -35,8 +36,6 @@ extern uint8_t E;
 extern uint8_t H;
 // 101, Low Byte of HL Pair
 extern uint8_t L;
-// 110, Memory reference through HL, [PSEUDO REGISTER]
-extern uint8_t M;
 
 // 11, Stack Pointer
 extern uint16_t SP;
@@ -61,5 +60,11 @@ void NOP();
 void LXI(uint8_t *lb, uint8_t *hb);
 void STAX(uint8_t *lb, uint8_t *hb);
 void INX(uint8_t *lb, uint8_t *hb);
-
+void INR_Reg(uint8_t *reg);
+void INR_Mem();
+void DCR_Reg(uint8_t *reg);
+void DCR_Mem();
+void MVI_Reg(uint8_t *reg);
+void MVI_Mem();
+void DAD(uint8_t *lb, uint8_t *hb);
 #endif

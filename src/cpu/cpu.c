@@ -25,8 +25,6 @@ uint8_t E = 0;
 uint8_t H = 0;
 // 101, Low Byte of HL Pair
 uint8_t L = 0;
-// 110, Memory reference through HL, [PSEUDO REGISTER]
-uint8_t M = 0;
 
 // 11, Stack Pointer
 uint16_t SP = 0;
@@ -36,10 +34,9 @@ uint16_t PC = 0xFFFF;
 
 /*
 Flag registers and their bit positions in PSW:
-7 	6 	5 	4 	3 	2 	1 	0
+7 	6 	5 	4 	3 	2 	1 	0                
 S 	Z 	- 	A 	- 	P 	- 	C
 */
-// Flag Register
 uint8_t FLAG = 0;
 
 // Clocks
