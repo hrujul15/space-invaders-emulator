@@ -1,18 +1,24 @@
+# space-invaders-emulator
+
+- Space Invaders is a 1978 shooter game made by Taito for arcade machines.
+- It ran on the INTEL-8080.
+- Currently, only disassmbler is finished with the cpu emulator being work in progress.
+
 ## Resources Used
 
 ### General Help
 
 - https://web.archive.org/web/20240914010101/http://www.emulator101.com/
 
-### Auxiliary Flag [if u ever come back]
+### Auxiliary & Carry Flag
 
 - https://retrocomputing.stackexchange.com/a/11268
+- https://altairclone.com/downloads/manuals/8080%20Programmers%20Manual.pdf
 
-### Opcodes
+### Instruction Set
 
 - https://en.wikipedia.org/wiki/Intel_8080
 - https://www.openbookproject.net/books/demystcomp/app_b.html
-- https://altairclone.com/downloads/manuals/8080%20Programmers%20Manual.pdf
 
 ### Hardware & Memory Maps
 

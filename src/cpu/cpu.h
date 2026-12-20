@@ -54,17 +54,35 @@ extern uint8_t FLAG;
 // --- DECODE ---
 void decode(uint8_t instruction);
 
-// --- OPCODES ---
+// ------ INSTRUCTIONS ------
 
+// --- STACK, I/O AND MACHINE CONTROL INSTRUCTIONS ---
+
+// --- DATA TRANSFER INSTRUCTIONS ---
 void NOP();
 void LXI(uint8_t *lb, uint8_t *hb);
 void STAX(uint8_t *lb, uint8_t *hb);
+void MVI_Reg(uint8_t *reg);
+void MVI_Mem();
+
+// --- ARITHMATIC INSTRUCTIONS ---
+void DAD(uint8_t *lb, uint8_t *hb);
 void INX(uint8_t *lb, uint8_t *hb);
+void DCX(uint8_t *lb, uint8_t *hb);
 void INR_Reg(uint8_t *reg);
 void INR_Mem();
 void DCR_Reg(uint8_t *reg);
 void DCR_Mem();
-void MVI_Reg(uint8_t *reg);
-void MVI_Mem();
-void DAD(uint8_t *lb, uint8_t *hb);
+void ADD_Reg(uint8_t reg);
+void ADD_Mem();
+void SUB_Reg(uint8_t reg);
+void SUB_Mem();
+void ADC_Reg(uint8_t reg);
+void ADC_Mem();
+void SBB_Reg(uint8_t reg);
+void SBB_Mem();
+void ADI();
+void ACI();
+void SUI();
+void SBI();
 #endif
