@@ -1,45 +1,9 @@
-#include "cpu.h"
-#include <stdint.h>
+#include "../cpu.h"
 
-// --- DATA TRANSFER INSTRUCTIONS ---
-
-// Do nothing!
-void NOP() { CLOCK += 4; }
-
-// Load with immediate value
-void LXI(uint8_t *lb, uint8_t *hb) {
-  *lb = memory[PC];
-  *hb = memory[PC + 1];
-  PC += 2;
-  CLOCK += 10;
-}
-
-// Store A in memory address in register pair
-void STAX(uint8_t *lb, uint8_t *hb) {
-  uint16_t addr = ((*hb) << 8) | (*lb);
-  memory[addr] = A;
-  CLOCK += 7;
-}
-
-// Load with immediate value
-void MVI_Reg(uint8_t *reg) {
-  (*reg) = memory[PC];
-  PC++;
-  CLOCK += 7;
-}
-
-// Load with immediate value at memory byte from location given by HL pair
-void MVI_Mem() {
-  uint16_t addr = ((H << 8) | L);
-  memory[addr] = memory[PC];
-  PC++;
-  CLOCK += 10;
-}
-
-// --- ARITHMATIC INSTRUCTIONS ---
+// --- ARITHMETIC INSTRUCTIONS ---
 
 /*
-arithmatic
+arithmetic
 [] inx: rp = rp + 1; ; 5
 [] inr: r/m = r/m + 1; szap; 5/10
 [] dcr: r/m = r/m - 1; szap; 5/10
@@ -62,7 +26,7 @@ arithmatic
 
 // set a bit to 0 or 1,
 // Source - https://stackoverflow.com/a/47990
-inline uint16_t _bit_set_to(uint16_t number, uint16_t n, uint8_t boolExp) {
+uint16_t _bit_set_to(uint16_t number, uint16_t n, uint8_t boolExp) {
   return (number & ~((uint16_t)1 << n)) | ((uint16_t)boolExp << n);
 }
 
@@ -243,5 +207,3 @@ void SBI() {
   PC++;
   FLAG ^= 0x1;
 }
-
-// --- LOGICAL INSTRUCTIONS ---

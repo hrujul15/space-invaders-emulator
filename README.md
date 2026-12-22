@@ -4,6 +4,35 @@
 - It ran on the INTEL-8080.
 - Currently, only disassmbler is finished with the cpu emulator being work in progress.
 
+## Repo Tree
+
+```
+.
+├── README.md
+├── roms
+│   ├── cpudiag.asm
+│   ├── cpudiag.bin
+│   ├── invaders
+│   ├── invaders.e
+│   ├── invaders.f
+│   ├── invaders.g
+│   └── invaders.h
+└── src
+    ├── cpu
+    │   ├── cpu.c
+    │   ├── cpu.h
+    │   ├── decode.c
+    │   └── instructions
+    │       ├── arithmetic.c
+    │       ├── data_transfer.c
+    │       └── logic.c
+    ├── disassembler
+    │   └── disassembler.c
+    └── main.c
+
+
+```
+
 ## Resources Used
 
 ### General Help

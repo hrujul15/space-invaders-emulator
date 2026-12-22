@@ -51,6 +51,10 @@ S 	Z 	- 	A 	- 	P 	- 	C
 // Flag Register
 extern uint8_t FLAG;
 
+// helper
+uint16_t _bit_set_to(uint16_t number, uint16_t n, uint8_t boolExp);
+void _genericADDtoA(uint8_t num, uint8_t carry, uint8_t cycles);
+
 // --- DECODE ---
 void decode(uint8_t instruction);
 
