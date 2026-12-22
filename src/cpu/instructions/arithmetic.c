@@ -182,29 +182,29 @@ void SBB_Mem() {
   FLAG ^= 0x1;
 }
 
-// Add immediate value to A, (memory[PC+1])
+// Add immediate value to A, (memory[PC]), PC already incremented when decoding
 void ADI() {
-  _genericADDtoA(memory[PC + 1], 0, 7);
+  _genericADDtoA(memory[PC], 0, 7);
   PC++;
 }
 
-// Add immediate value to A with carry, (memory[PC+1])
+// Add immediate value to A with carry, (memory[PC])
 void ACI() {
-  _genericADDtoA(memory[PC + 1], (FLAG & 0x1), 7);
+  _genericADDtoA(memory[PC], (FLAG & 0x1), 7);
   PC++;
 }
 
-// Subtract immediate value from A, (memory[PC+1])
+// Subtract immediate value from A, (memory[PC])
 void SUI() {
-  uint8_t val = ~((uint8_t)memory[PC + 1]) + (uint8_t)1;
+  uint8_t val = ~((uint8_t)memory[PC]) + (uint8_t)1;
   _genericADDtoA(val, 0, 7);
   PC++;
   FLAG ^= 0x1;
 }
 
-// Add immediate value from A with borrow, (memory[PC+1])
+// Add immediate value from A with borrow, (memory[PC])
 void SBI() {
-  uint8_t val = ~((uint8_t)memory[PC + 1]);
+  uint8_t val = ~((uint8_t)memory[PC]);
   _genericADDtoA(val, !(FLAG & 0x1), 7);
   PC++;
   FLAG ^= 0x1;

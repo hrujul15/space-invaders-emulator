@@ -172,7 +172,7 @@ void CMP_Mem() {
 
 // AND A with immediate value
 void ANI() {
-  A &= memory[PC + 1];
+  A &= memory[PC];
   _updateZSPflag(A);
   _bit_set_to(FLAG, 0, 0);
   PC++;
@@ -181,7 +181,7 @@ void ANI() {
 
 // XOR A with immediate value
 void XRI() {
-  A ^= memory[PC + 1];
+  A ^= memory[PC];
   _updateZSPflag(A);
   _bit_set_to(FLAG, 0, 0);
   _bit_set_to(FLAG, 4, 0);
@@ -191,7 +191,7 @@ void XRI() {
 
 // OR A with immediate value
 void ORI() {
-  A |= memory[PC + 1];
+  A |= memory[PC];
   _updateZSPflag(A);
   _bit_set_to(FLAG, 0, 0);
   _bit_set_to(FLAG, 4, 0);
@@ -202,7 +202,7 @@ void ORI() {
 // Compare A with immediate value
 void CPI() {
   uint8_t temp = A;
-  uint8_t val = ~((uint8_t)memory[PC + 1]);
+  uint8_t val = ~((uint8_t)memory[PC]);
   _genericADDtoA(val, !(FLAG & 0x1), 7);
   // flipping carry bit
   FLAG ^= 0x1;

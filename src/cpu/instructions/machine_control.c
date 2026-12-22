@@ -64,17 +64,17 @@ void XTHL() {
 // Disable Interrupts
 void DI() {
   INTE = 0;
-  PC += 4;
+  CLOCK += 4;
 }
 
 // Enable Interrupts
 void EI() {
   INTE = 1;
-  PC += 4;
+  CLOCK += 4;
 }
 
 // Load stack pointer from HL
 void SPHL() {
   SP = (((uint16_t)H << (uint16_t)8) | (uint16_t)L);
-  PC += 5;
+  CLOCK += 5;
 }
