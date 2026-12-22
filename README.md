@@ -8,29 +8,17 @@
 
 ```
 .
-├── README.md
-├── roms
-│   ├── cpudiag.asm
-│   ├── cpudiag.bin
-│   ├── invaders
-│   ├── invaders.e
-│   ├── invaders.f
-│   ├── invaders.g
-│   └── invaders.h
-└── src
-    ├── cpu
-    │   ├── cpu.c
-    │   ├── cpu.h
-    │   ├── decode.c
-    │   └── instructions
-    │       ├── arithmetic.c
-    │       ├── data_transfer.c
-    │       └── logic.c
-    ├── disassembler
-    │   └── disassembler.c
-    └── main.c
-
-
+├── cpu
+│   ├── cpu.c
+│   ├── cpu.h
+│   ├── decode.c
+│   └── instructions
+│       ├── arithmetic.c
+│       ├── data_transfer.c
+│       └── logic.c
+├── disassembler
+│   └── disassembler.c
+└── main.c
 ```
 
 ## Resources Used

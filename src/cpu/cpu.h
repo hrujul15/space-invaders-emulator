@@ -4,13 +4,23 @@
 
 // RAM
 extern uint8_t memory[1 << 16];
+// I/O address space
+extern uint8_t IOspace[1 << 8];
 // Keep track of how many clock cycles have passed
 extern uint64_t CLOCK;
+// halt cpu if true
+extern uint8_t HALT;
 
 // Resources: https://www.openbookproject.net/books/demystcomp/app_b.html
 //            https://en.wikipedia.org/wiki/Intel_8080
 //            https://altairclone.com/downloads/manuals/8080%20Programmers%20Manual.pdf
 
+// --- PINS ---
+// interrupt enable, if disabled all interrupt requests rejected
+extern uint8_t INTE;
+// interupt request, interrupt routine is executed (if set to 1) at end
+// of current instruction
+extern uint8_t INT;
 // --- REGISTERS ---
 
 /*

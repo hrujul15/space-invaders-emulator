@@ -2,8 +2,7 @@
 
 // --- DATA TRANSFER INSTRUCTIONS ---
 
-// Do nothing!
-void NOP() { CLOCK += 4; }
+
 
 // Load with immediate value
 void LXI(uint8_t *lb, uint8_t *hb) {

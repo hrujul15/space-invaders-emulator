@@ -1,5 +1,16 @@
 #include "cpu.h"
 uint8_t memory[1 << 16];
+uint8_t IOspace[1 << 8];
+// Clocks
+uint64_t CLOCK = 0;
+
+uint8_t HALT = 0;
+
+// interrupt enable
+uint8_t INTE = 0;
+// interupt request
+uint8_t INT = 0;
+
 // --- REGISTERS ---
 
 /*
@@ -27,17 +38,14 @@ uint8_t H = 0;
 uint8_t L = 0;
 
 // 11, Stack Pointer
-uint16_t SP = 0;
+uint16_t SP = 0xFFFF;
 
 // Program Counter
-uint16_t PC = 0xFFFF;
+uint16_t PC = 0;
 
 /*
 Flag registers and their bit positions in PSW:
-7 	6 	5 	4 	3 	2 	1 	0                
+7 	6 	5 	4 	3 	2 	1 	0
 S 	Z 	- 	A 	- 	P 	- 	C
 */
 uint8_t FLAG = 0;
-
-// Clocks
-uint64_t CLOCK = 0;
