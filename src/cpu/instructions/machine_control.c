@@ -1,6 +1,5 @@
 // --- Stack, I/O and machine control instructions ---
 #include "../cpu.h"
-#include <stdint.h>
 
 /*
 Machine control instructions;
@@ -76,6 +75,6 @@ void EI() {
 
 // Load stack pointer from HL
 void SPHL() {
-  SP = ((H << 8) | L);
+  SP = (((uint16_t)H << (uint16_t)8) | (uint16_t)L);
   PC += 5;
 }

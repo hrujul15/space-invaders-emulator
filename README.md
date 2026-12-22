@@ -15,10 +15,13 @@
 │   └── instructions
 │       ├── arithmetic.c
 │       ├── data_transfer.c
-│       └── logic.c
+│       ├── logic.c
+│       ├── machine_control.c
+│       └── program_flow.c
 ├── disassembler
 │   └── disassembler.c
 └── main.c
+
 ```
 
 ## Resources Used

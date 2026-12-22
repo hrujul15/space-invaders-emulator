@@ -1,6 +1,6 @@
 #include "cpu.h"
-uint8_t memory[1 << 16];
-uint8_t IOspace[1 << 8];
+uint8_t memory[(uint16_t)1 << (uint16_t)16];
+uint8_t IOspace[(uint16_t)1 << (uint16_t)8];
 // Clocks
 uint64_t CLOCK = 0;
 

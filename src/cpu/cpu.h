@@ -3,9 +3,9 @@
 #include <stdint.h>
 
 // RAM
-extern uint8_t memory[1 << 16];
+extern uint8_t memory[(uint16_t)1 << (uint16_t)16];
 // I/O address space
-extern uint8_t IOspace[1 << 8];
+extern uint8_t IOspace[(uint16_t)1 << (uint16_t)8];
 // Keep track of how many clock cycles have passed
 extern uint64_t CLOCK;
 // halt cpu if true
@@ -55,7 +55,7 @@ extern uint16_t PC;
 
 /*
 Flag registers and their bit positions in PSW:
-7 	6 	5 	4 	3 	2 	1 	0
+7 	6 	5 	4 	3 	2 	1 	0                            
 S 	Z 	- 	A 	- 	P 	- 	C
 */
 // Flag Register

@@ -110,7 +110,7 @@ void ANA_Reg(uint8_t reg) {
   CLOCK += 4;
 }
 void ANA_Mem() {
-  uint16_t addr = ((H << 8) | L);
+  uint16_t addr = (((uint16_t)H << (uint16_t)8) | (uint16_t)L);
   A &= memory[addr];
   _updateZSPflag(A);
   _bit_set_to(FLAG, 0, 0);
@@ -126,7 +126,7 @@ void XRA_Reg(uint8_t reg) {
   CLOCK += 4;
 }
 void XRA_Mem() {
-  uint16_t addr = ((H << 8) | L);
+  uint16_t addr = (((uint16_t)H << (uint16_t)8) | (uint16_t)L);
   A ^= memory[addr];
   _updateZSPflag(A);
   _bit_set_to(FLAG, 0, 0);
@@ -143,7 +143,7 @@ void ORA_Reg(uint8_t reg) {
   CLOCK += 4;
 }
 void ORA_Mem() {
-  uint16_t addr = ((H << 8) | L);
+  uint16_t addr = (((uint16_t)H << (uint16_t)8) | (uint16_t)L);
   A |= memory[addr];
   _updateZSPflag(A);
   _bit_set_to(FLAG, 0, 0);
@@ -162,7 +162,7 @@ void CMP_Reg(uint8_t reg) {
 }
 void CMP_Mem() {
   uint8_t temp = A;
-  uint16_t addr = ((H << 8) | L);
+  uint16_t addr = (((uint16_t)H << (uint16_t)8) | (uint16_t)L);
   uint8_t val = ~((uint8_t)memory[addr]);
   _genericADDtoA(val, !(FLAG & 0x1), 7);
   // flipping carry bit
