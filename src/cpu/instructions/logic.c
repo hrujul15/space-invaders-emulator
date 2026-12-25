@@ -1,9 +1,12 @@
 #include "../cpu.h"
-#include <stdint.h>
+
 
 // --- LOGICAL INSTRUCTIONS ---
 /*
-logical;
+    //
+https://bitsavers.org/components/intel/MCS80/9800301D_8080_8085_Assembly_Language_Programming_Manual_May81.pdf
+    // " The 8080 logical AND instructions set the flag to reflect the logical
+OR of bit 3 of the values involved in the AND operation."
 accumulator[A] bits: [7 6 5 4 3 2 1 0]
 [] rlc: c=A7; a << 1, A0=c[we putting old A7 before shift into A0]; c; 4
 [] rrc: c=A0; a >> 1, A7=c; c; 4
@@ -61,16 +64,36 @@ void RAR() {
 
 // Decimal Adjust Accumulator
 void DAA() {
-  if ((A & 0xF) > 9 || (FLAG & (0x1 << 4)))
+  // Preserving carry flag so it doesnt get reset when we add 0x6;
+  uint8_t cy = (FLAG & 0x1);
+
+  if ((A & 0xF) > 9 || (FLAG & (0x1 << 4))) {
     _genericADDtoA(0x6, 0, 0);
-  if ((A >> 4) > 9 || (FLAG & 0x1))
+  }
+
+  // if lower nibble addition resulted in carry
+  cy |= (FLAG & 0x1);
+
+  if ((A >> 4) > 9 || cy) {
+    // Preserving aux. carry flag so it doesnt get reset when we add 0x60;
+    uint8_t aux = (FLAG & (1 << 4)) > 0;
+
     _genericADDtoA(0x60, 0, 0);
+
+    // if higher nibble addition resulted in carry
+    cy |= (FLAG & 0x1);
+    FLAG = _bit_set_to(FLAG, 4, aux);
+  }
+
+  // here to update ZSP flag if above additions dont occur
+  _updateZSPflag(A);
+  FLAG = _bit_set_to(FLAG, 0, cy);
   CLOCK += 4;
 }
 
 // Complement A
 void CMA() {
-  A = ~A;
+  A = (uint8_t)~A;
   CLOCK += 4;
 }
 
@@ -82,7 +105,7 @@ void STC() {
 
 // Complement Carry Flag
 void CMC() {
-  FLAG = _bit_set_to(FLAG, 0, ~(FLAG & 0x1));
+  FLAG = _bit_set_to(FLAG, 0, !(FLAG & 0x1));
   CLOCK += 4;
 }
 
@@ -95,25 +118,27 @@ void _updateZSPflag(uint8_t result) {
   FLAG = _bit_set_to(FLAG, 7, (result >> 7));
 
   // Parity flag
-  uint8_t evenBits = 0;
-  for (int i = 0; i < 16; i++) {
-    evenBits += ((result >> i) & 0x1);
-  }
+  uint8_t evenBits = stdc_count_ones(result);
   FLAG = _bit_set_to(FLAG, 2, !(evenBits & 0x1));
 }
 
 // AND A with register or memory location
 void ANA_Reg(uint8_t reg) {
+  uint8_t auxflag = (((A | reg) & (1 << 3)));
   A &= reg;
   _updateZSPflag(A);
-  _bit_set_to(FLAG, 0, 0);
+  FLAG = _bit_set_to(FLAG, 0, 0);
+  FLAG = _bit_set_to(FLAG, 4, auxflag);
+
   CLOCK += 4;
 }
 void ANA_Mem() {
-  uint16_t addr = (((uint16_t)H << (uint16_t)8) | (uint16_t)L);
+  uint16_t addr = ((H << 8) | L);
+  uint8_t auxflag = (((A | memory[addr]) & (1 << 3)));
   A &= memory[addr];
   _updateZSPflag(A);
-  _bit_set_to(FLAG, 0, 0);
+  FLAG = _bit_set_to(FLAG, 0, 0);
+  FLAG = _bit_set_to(FLAG, 4, auxflag);
   CLOCK += 7;
 }
 
@@ -121,16 +146,16 @@ void ANA_Mem() {
 void XRA_Reg(uint8_t reg) {
   A ^= reg;
   _updateZSPflag(A);
-  _bit_set_to(FLAG, 0, 0);
-  _bit_set_to(FLAG, 4, 0);
+  FLAG = _bit_set_to(FLAG, 0, 0);
+  FLAG = _bit_set_to(FLAG, 4, 0);
   CLOCK += 4;
 }
 void XRA_Mem() {
-  uint16_t addr = (((uint16_t)H << (uint16_t)8) | (uint16_t)L);
+  uint16_t addr = ((H << 8) | L);
   A ^= memory[addr];
   _updateZSPflag(A);
-  _bit_set_to(FLAG, 0, 0);
-  _bit_set_to(FLAG, 4, 0);
+  FLAG = _bit_set_to(FLAG, 0, 0);
+  FLAG = _bit_set_to(FLAG, 4, 0);
   CLOCK += 7;
 }
 
@@ -138,33 +163,33 @@ void XRA_Mem() {
 void ORA_Reg(uint8_t reg) {
   A |= reg;
   _updateZSPflag(A);
-  _bit_set_to(FLAG, 0, 0);
-  _bit_set_to(FLAG, 4, 0);
+  FLAG = _bit_set_to(FLAG, 0, 0);
+  FLAG = _bit_set_to(FLAG, 4, 0);
   CLOCK += 4;
 }
 void ORA_Mem() {
-  uint16_t addr = (((uint16_t)H << (uint16_t)8) | (uint16_t)L);
+  uint16_t addr = ((H << 8) | L);
   A |= memory[addr];
   _updateZSPflag(A);
-  _bit_set_to(FLAG, 0, 0);
-  _bit_set_to(FLAG, 4, 0);
+  FLAG = _bit_set_to(FLAG, 0, 0);
+  FLAG = _bit_set_to(FLAG, 4, 0);
   CLOCK += 7;
 }
 
 // Compare A with register or memory value
 void CMP_Reg(uint8_t reg) {
   uint8_t temp = A;
-  uint8_t val = ~((uint8_t)reg);
-  _genericADDtoA(val, !(FLAG & 0x1), 4);
+  uint8_t val = (uint8_t)~(reg);
+  _genericADDtoA(val, 1, 4);
   // flipping carry bit
   FLAG ^= 0x1;
   A = temp;
 }
 void CMP_Mem() {
   uint8_t temp = A;
-  uint16_t addr = (((uint16_t)H << (uint16_t)8) | (uint16_t)L);
-  uint8_t val = ~((uint8_t)memory[addr]);
-  _genericADDtoA(val, !(FLAG & 0x1), 7);
+  uint16_t addr = ((H << 8) | L);
+  uint8_t val = (uint8_t)~(memory[addr]);
+  _genericADDtoA(val, 1, 7);
   // flipping carry bit
   FLAG ^= 0x1;
   A = temp;
@@ -172,9 +197,11 @@ void CMP_Mem() {
 
 // AND A with immediate value
 void ANI() {
+  uint8_t auxflag = (((A | memory[PC]) & (1 << 3)));
   A &= memory[PC];
   _updateZSPflag(A);
-  _bit_set_to(FLAG, 0, 0);
+  FLAG = _bit_set_to(FLAG, 0, 0);
+  FLAG = _bit_set_to(FLAG, 4, auxflag);
   PC++;
   CLOCK += 7;
 }
@@ -183,8 +210,8 @@ void ANI() {
 void XRI() {
   A ^= memory[PC];
   _updateZSPflag(A);
-  _bit_set_to(FLAG, 0, 0);
-  _bit_set_to(FLAG, 4, 0);
+  FLAG = _bit_set_to(FLAG, 0, 0);
+  FLAG = _bit_set_to(FLAG, 4, 0);
   PC++;
   CLOCK += 7;
 }
@@ -193,17 +220,16 @@ void XRI() {
 void ORI() {
   A |= memory[PC];
   _updateZSPflag(A);
-  _bit_set_to(FLAG, 0, 0);
-  _bit_set_to(FLAG, 4, 0);
+  FLAG = _bit_set_to(FLAG, 0, 0);
+  FLAG = _bit_set_to(FLAG, 4, 0);
   PC++;
   CLOCK += 7;
 }
-
 // Compare A with immediate value
 void CPI() {
   uint8_t temp = A;
-  uint8_t val = ~((uint8_t)memory[PC]);
-  _genericADDtoA(val, !(FLAG & 0x1), 7);
+  uint16_t val = ((uint8_t)~(memory[PC]));
+  _genericADDtoA(val, 1, 7);
   // flipping carry bit
   FLAG ^= 0x1;
   A = temp;

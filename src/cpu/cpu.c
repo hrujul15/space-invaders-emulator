@@ -1,4 +1,5 @@
 #include "cpu.h"
+
 uint8_t memory[(uint16_t)1 << (uint16_t)16];
 uint8_t IOspace[(uint16_t)1 << (uint16_t)8];
 // Clocks
@@ -45,7 +46,8 @@ uint16_t PC = 0;
 
 /*
 Flag registers and their bit positions in PSW:
-7 	6 	5 	4 	3 	2 	1 	0
-S 	Z 	- 	A 	- 	P 	- 	C
+7 	6 	5 	4 	3 	2 	1 	0                                   
+S 	Z 	0 	A 	0 	P 	1 	C
 */
-uint8_t FLAG = 0;
+uint8_t FLAG = (1 << 1);
+

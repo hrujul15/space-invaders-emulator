@@ -1,11 +1,7 @@
-// --- Stack, I/O and machine control instructions ---
 #include "../cpu.h"
 
-/*
-Machine control instructions;
+// --- Stack, I/O and machine control instructions ---
 
-
- */
 // Do nothing!
 void NOP() { CLOCK += 4; }
 
@@ -19,7 +15,7 @@ void HLT() {
 // PSW word: FLAG (lb), A (hb)
 void POP(uint8_t *lb, uint8_t *hb) {
   *lb = memory[SP];
-  *hb = memory[SP + 1];
+  *hb = memory[(uint16_t)(SP + 1)];
   SP += 2;
   CLOCK += 10;
 }
@@ -27,8 +23,8 @@ void POP(uint8_t *lb, uint8_t *hb) {
 // Push register pair to stack
 // PSW word: FLAG (lb), A (hb)
 void PUSH(uint8_t lb, uint8_t hb) {
-  memory[SP - 2] = lb;
-  memory[SP - 1] = hb;
+  memory[(uint16_t)(SP - 2)] = lb;
+  memory[(uint16_t)(SP - 1)] = hb;
   SP -= 2;
   CLOCK += 11;
 }
@@ -55,8 +51,8 @@ void XTHL() {
   memory[SP] = L;
   L = temp;
 
-  temp = memory[SP + 1];
-  memory[SP + 1] = H;
+  temp = memory[(uint16_t)(SP + 1)];
+  memory[(uint16_t)(SP + 1)] = H;
   H = temp;
   CLOCK += 18;
 }
@@ -75,6 +71,6 @@ void EI() {
 
 // Load stack pointer from HL
 void SPHL() {
-  SP = (((uint16_t)H << (uint16_t)8) | (uint16_t)L);
+  SP = ((H << 8) | L);
   CLOCK += 5;
 }

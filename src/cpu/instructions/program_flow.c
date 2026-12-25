@@ -1,11 +1,12 @@
-// Branch and program flow instructions
 #include "../cpu.h"
-#include <stdint.h>
+
+// Branch and program flow instructions
 
 // Return from subroutines on condition
 void _genericRETURNonCOND(uint8_t cond) {
   if (cond) {
-    PC = (((uint16_t)memory[SP + 1] << (uint16_t)8) | (uint16_t)memory[SP]);
+
+    PC = ((memory[(uint16_t)(SP + 1)] << 8) | memory[SP]);
     SP += 2;
     CLOCK += 11;
   } else
@@ -15,7 +16,8 @@ void _genericRETURNonCOND(uint8_t cond) {
 // Jump to address on condition
 void _genericJUMPonCOND(uint8_t cond) {
   if (cond) {
-    PC = (((uint16_t)memory[PC + 2] << (uint16_t)8) | (uint16_t)memory[PC + 1]);
+
+    PC = ((memory[(uint16_t)(PC + 1)] << 8) | memory[PC]);
   } else {
     PC += 2;
   }
@@ -25,10 +27,15 @@ void _genericJUMPonCOND(uint8_t cond) {
 // Call subroutine on condition
 void _genericCALLonCOND(uint8_t cond) {
   if (cond) {
-    memory[SP - 1] = ((uint16_t)PC >> 8);
-    memory[SP - 2] = (PC & 0xFF);
+
+    PC += 2; // <- we want to store the pc of instruction after calling
+             // instruction,
+
+    memory[(uint16_t)(SP - 1)] = (PC >> 8);
+    memory[(uint16_t)(SP - 2)] = (PC & 0xFF);
     SP -= 2;
-    PC = (((uint16_t)memory[PC + 2] << (uint16_t)8) | (uint16_t)memory[PC + 1]);
+    PC -= 2;
+    PC = ((memory[PC + 1] << 8) | memory[PC]);
     CLOCK += 17;
   } else {
     PC += 2;
@@ -62,7 +69,7 @@ void RM() { _genericRETURNonCOND((FLAG & (1 << 7))); }
 
 // Jump to address
 void RET() {
-  _genericJUMPonCOND(0x1);
+  _genericRETURNonCOND(0x1);
   CLOCK -= 1;
 }
 
@@ -93,6 +100,9 @@ void JM() { _genericJUMPonCOND((FLAG & (1 << 7))); }
 // Jump to address
 void JMP() { _genericJUMPonCOND(0x1); }
 
+// Call if Not Zero
+void CNZ() { _genericCALLonCOND(!(FLAG & (1 << 6))); }
+
 // Call if Zero
 void CZ() { _genericCALLonCOND((FLAG & (1 << 6))); }
 
@@ -119,8 +129,8 @@ void CALL() { _genericCALLonCOND(0x1); }
 
 // Call restart subroutine
 void RST(uint16_t addr) {
-  memory[SP - 1] = ((uint16_t)PC >> 8);
-  memory[SP - 2] = (PC & 0xFF);
+  memory[(uint16_t)(SP - 1)] = (PC >> 8);
+  memory[(uint16_t)(SP - 2)] = (PC & 0xFF);
   SP -= 2;
   PC = addr;
   CLOCK += 11;
@@ -128,7 +138,7 @@ void RST(uint16_t addr) {
 
 // Load program counter from HL
 void PCHL() {
-  uint16_t addr = (((uint16_t)H << (uint16_t)8) | (uint16_t)L);
+  uint16_t addr = ((H << 8) | L);
   PC = addr;
   CLOCK += 5;
 }

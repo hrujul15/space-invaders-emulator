@@ -1,6 +1,7 @@
 #ifndef CPU_H
 #define CPU_H
 #include <stdint.h>
+#include "stdbit.h"
 
 // RAM
 extern uint8_t memory[(uint16_t)1 << (uint16_t)16];
@@ -55,7 +56,7 @@ extern uint16_t PC;
 
 /*
 Flag registers and their bit positions in PSW:
-7 	6 	5 	4 	3 	2 	1 	0                            
+7 	6 	5 	4 	3 	2 	1 	0
 S 	Z 	- 	A 	- 	P 	- 	C
 */
 // Flag Register
@@ -63,26 +64,22 @@ extern uint8_t FLAG;
 
 // helper
 uint16_t _bit_set_to(uint16_t number, uint16_t n, uint8_t boolExp);
-void _genericADDtoA(uint8_t num, uint8_t carry, uint8_t cycles);
 
 // --- DECODE ---
-void decode(uint8_t instruction);
+int execute(uint8_t instruction);
 
 // ------ INSTRUCTIONS ------
 
-// --- STACK, I/O AND MACHINE CONTROL INSTRUCTIONS ---
-
-// --- DATA TRANSFER INSTRUCTIONS ---
-void NOP();
-void LXI(uint8_t *lb, uint8_t *hb);
-void STAX(uint8_t *lb, uint8_t *hb);
-void MVI_Reg(uint8_t *reg);
-void MVI_Mem();
-
 // --- ARITHMATIC INSTRUCTIONS ---
+void _idrp(uint8_t *lb, uint8_t *hb, int sign);
+void _idr(uint8_t *valAddr, uint8_t addend, uint8_t carry, uint8_t cycles);
+void _genericADDtoA(uint8_t num, uint8_t carry, uint8_t cycles);
 void DAD(uint8_t *lb, uint8_t *hb);
+void DAD_SP();
 void INX(uint8_t *lb, uint8_t *hb);
+void INX_SP();
 void DCX(uint8_t *lb, uint8_t *hb);
+void DCX_SP();
 void INR_Reg(uint8_t *reg);
 void INR_Mem();
 void DCR_Reg(uint8_t *reg);
@@ -99,4 +96,89 @@ void ADI();
 void ACI();
 void SUI();
 void SBI();
+
+// --- DATA TRANSFER INSTRUCTIONS ---
+void LXI(uint8_t *lb, uint8_t *hb);
+void LXI_SP();
+void STAX(uint8_t *lb, uint8_t *hb);
+void MVI_Reg(uint8_t *reg);
+void MVI_Mem();
+void LDAX(uint8_t *lb, uint8_t *hb);
+void SHLD();
+void LHLD();
+void STA();
+void LDA();
+void MOV_Reg(uint8_t *left, uint8_t right);
+void MOV_Mem(uint8_t val);
+void XCHG();
+
+// --- LOGIC INSTRUCTIONS ---
+void RLC();
+void RRC();
+void RAL();
+void RAR();
+void DAA();
+void CMA();
+void STC();
+void CMC();
+void _updateZSPflag(uint8_t result);
+void ANA_Reg(uint8_t reg);
+void ANA_Mem();
+void XRA_Reg(uint8_t reg);
+void XRA_Mem();
+void ORA_Reg(uint8_t reg);
+void ORA_Mem();
+void CMP_Reg(uint8_t reg);
+void CMP_Mem();
+void ANI();
+void XRI();
+void ORI();
+void CPI();
+
+//--- BRANCH AND PROGRAM FLOW INSTRUCTIONS ---
+void _genericRETURNonCOND(uint8_t cond);
+void _genericJUMPonCOND(uint8_t cond);
+void _genericCALLonCOND(uint8_t cond);
+void RNZ();
+void RZ();
+void RNC();
+void RC();
+void RPO();
+void RPE();
+void RP();
+void RM();
+void RET();
+void JNZ();
+void JZ();
+void JNC();
+void JC();
+void JPO();
+void JPE();
+void JP();
+void JM();
+void JMP();
+void CNZ();
+void CZ();
+void CNC();
+void CC();
+void CPO();
+void CPE();
+void CP();
+void CM();
+void CALL();
+void RST(uint16_t addr);
+void PCHL();
+
+// --- STACK, I/O AND MACHINE CONTROL INSTRUCTIONS ---
+void NOP();
+void HLT();
+void POP(uint8_t *lb, uint8_t *hb);
+void PUSH(uint8_t lb, uint8_t hb);
+void OUT();
+void IN();
+void XTHL();
+void DI();
+void EI();
+void SPHL();
+
 #endif
